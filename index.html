@@ -161,7 +161,7 @@
     .container {
       max-width: 896px;
       margin: 0 auto;
-      padding: 0 14px 96px;
+      padding: 0 14px 84px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -354,39 +354,48 @@
       box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
     }
 
-    /* Controls Bar */
+    /* Controls Bar (5-col segmented bar on mobile, pills on desktop) */
     .controls-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
     .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+      background: var(--card-subtle);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
+      border: 1px solid var(--border-soft);
     }
 
     .filter-pill {
-      min-height: 36px;
-      padding: 6px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      min-height: 30px;
+      padding: 5px 2px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
       color: var(--muted);
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
       cursor: pointer;
     }
 
     .filter-pill.active {
-      background: var(--ocean);
-      color: #ffffff;
-      border-color: var(--ocean);
-      font-weight: 600;
+      background: var(--card);
+      color: var(--ocean);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .desktop-only {
+      display: none;
     }
 
     .btn-primary {
@@ -434,14 +443,21 @@
       display: none;
     }
 
-    /* Hotel Card */
+    /* Hotel Card (Option B ocean-tinted banner, full name never truncated) */
     .hotel-card {
-      padding: 12px 14px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(2, 132, 199, 0.08));
+      border-color: rgba(2, 132, 199, 0.28);
+    }
+
+    [data-theme="dark"] .hotel-card {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(2, 132, 199, 0.1));
+      border-color: rgba(56, 189, 248, 0.3);
     }
 
     .hotel-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -449,28 +465,32 @@
 
     .hotel-info {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
       min-width: 0;
       flex: 1;
     }
 
     .hotel-tag {
       flex-shrink: 0;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: var(--card-subtle);
-      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0;
+      background: transparent;
+      color: var(--ocean-deep);
+    }
+
+    [data-theme="dark"] .hotel-tag {
+      color: #38bdf8;
     }
 
     .hotel-name {
       font-size: 14px;
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-weight: 700;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.35;
     }
 
     .hotel-name.empty {
@@ -481,7 +501,7 @@
     .hotel-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -489,14 +509,43 @@
     .itinerary-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .itinerary-list.timeline-mode {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .itinerary-list.timeline-mode::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item-wrap {
+      position: relative;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -15px;
+      top: 15px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid var(--bg);
     }
 
     .drive-connector {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding-left: 16px;
+      padding-left: 2px;
       margin-bottom: 4px;
     }
 
@@ -516,11 +565,20 @@
     }
 
     .item-card {
-      padding: 13px 14px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .item-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
     }
 
     .item-card.dragging {
@@ -534,9 +592,10 @@
 
     .item-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .drag-handle {
@@ -558,7 +617,7 @@
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       margin-top: 1px;
@@ -577,6 +636,7 @@
     }
 
     .cat-badge {
+      display: none;
       font-size: 12px;
       font-weight: 600;
       padding: 2px 8px;
@@ -590,9 +650,9 @@
     .cat-transit { background-color: #475569; }
 
     .time-badge {
-      font-size: 12px;
-      padding: 2px 7px;
-      border-radius: 6px;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
       background: var(--card-subtle);
       color: var(--text);
       font-weight: 600;
@@ -600,12 +660,14 @@
 
     .item-title {
       margin: 0;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
+      line-height: 1.35;
       word-break: break-word;
     }
 
     .cost-btn {
+      display: none;
       min-height: 26px;
       padding: 2px 8px;
       border-radius: 6px;
@@ -627,42 +689,50 @@
     }
 
     .item-note {
+      display: none;
       margin: 6px 0 0;
       font-size: 13px;
       color: var(--muted);
       word-break: break-word;
     }
 
+    .mobile-meta {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
     .item-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-soft);
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .item-links {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
     }
 
     .nav-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      min-height: 36px;
-      padding: 6px 12px;
-      border-radius: 10px;
+      gap: 3px;
+      min-height: 28px;
+      padding: 4px 8px;
+      border-radius: 8px;
       background: rgba(2, 132, 199, 0.12);
       border: 1px solid rgba(2, 132, 199, 0.35);
       color: var(--ocean);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     [data-theme="dark"] .nav-btn {
@@ -675,14 +745,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 36px;
-      min-height: 36px;
-      padding: 6px 10px;
-      border-radius: 10px;
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px 6px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
     }
 
@@ -699,10 +769,47 @@
       color: var(--danger);
     }
 
-    .item-tools {
-      display: flex;
+    .desktop-tools {
+      display: none;
       align-items: center;
       gap: 6px;
+    }
+
+    .mobile-more-btn {
+      display: inline-flex;
+    }
+
+    .mobile-drawer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      width: 100%;
+    }
+
+    .drawer-btn {
+      flex: 1;
+      min-height: 30px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .drawer-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .drawer-btn.danger {
+      color: var(--danger);
     }
 
     .empty-state {
@@ -718,22 +825,22 @@
     /* Mobile Floating Action Button */
     .fab-add {
       position: fixed;
-      right: 16px;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+      right: 14px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       z-index: 30;
-      min-height: 48px;
-      padding: 12px 18px;
+      min-height: 40px;
+      padding: 0 15px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.38);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     /* Modals (Bottom Sheet on Mobile, Dialog on Desktop) */
@@ -935,6 +1042,44 @@
         font-size: 14px;
       }
 
+      .desktop-only {
+        display: inline;
+      }
+
+      .filter-pills {
+        display: flex;
+        flex-wrap: wrap;
+        width: auto;
+        background: transparent;
+        padding: 0;
+        border: none;
+        gap: 6px;
+      }
+
+      .filter-pill {
+        min-height: 34px;
+        padding: 5px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        font-size: 13px;
+        box-shadow: none;
+      }
+
+      .filter-pill.active {
+        background: var(--ocean);
+        color: #ffffff;
+        border-color: var(--ocean);
+      }
+
+      .hotel-card {
+        padding: 12px 14px;
+      }
+
+      .hotel-name {
+        font-size: 15px;
+      }
+
       .desktop-add-btn {
         display: inline-flex;
       }
@@ -947,16 +1092,79 @@
         display: inline-block;
       }
 
+      .itinerary-list.timeline-mode {
+        padding-left: 0;
+      }
+
+      .itinerary-list.timeline-mode::before,
+      .timeline-dot,
+      .mobile-meta,
+      .mobile-more-btn,
+      .mobile-drawer {
+        display: none !important;
+      }
+
       .item-card {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+        padding: 13px 14px;
+        gap: 12px;
+      }
+
+      .item-top {
+        align-items: flex-start;
+      }
+
+      .order-badge {
+        display: flex;
+      }
+
+      .cat-badge {
+        display: inline-block;
+      }
+
+      .time-badge {
+        font-size: 12px;
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+
+      .item-title {
+        font-size: 15px;
+      }
+
+      .cost-btn {
+        display: inline-flex;
+      }
+
+      .item-note {
+        display: block;
+      }
+
+      .desktop-tools {
+        display: flex;
       }
 
       .item-actions {
-        border-top: none;
-        padding-top: 0;
-        flex-shrink: 0;
+        gap: 8px;
+      }
+
+      .item-links {
+        gap: 8px;
+      }
+
+      .nav-btn {
+        min-height: 34px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        gap: 5px;
+      }
+
+      .icon-btn {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        font-size: 13px;
       }
 
       .modal-backdrop {
@@ -1065,7 +1273,7 @@
   </main>
 
   <!-- Mobile Floating Action Button -->
-  <button id="mobile-fab-btn" type="button" class="fab-add">+ 新增行程</button>
+  <button id="mobile-fab-btn" type="button" class="fab-add" aria-label="新增行程">+ 新增</button>
 
   <!-- Add / Edit Bottom-Sheet Modal -->
   <div id="item-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
@@ -1239,10 +1447,10 @@
     const NICKNAME_KEY = 'okinawa_nickname';
 
     const CATEGORIES = {
-      eat: { label: '🍽️ 吃', badgeClass: 'cat-eat', color: '#ea580c' },
-      play: { label: '🏝️ 玩', badgeClass: 'cat-play', color: '#0891b2' },
-      shop: { label: '🛍️ 買', badgeClass: 'cat-shop', color: '#db2777' },
-      transit: { label: '✈️ 交通', badgeClass: 'cat-transit', color: '#475569' }
+      eat: { label: '🍽️ 吃', short: '吃', badgeClass: 'cat-eat', color: '#ea580c' },
+      play: { label: '🏝️ 玩', short: '玩', badgeClass: 'cat-play', color: '#0891b2' },
+      shop: { label: '🛍️ 買', short: '買', badgeClass: 'cat-shop', color: '#db2777' },
+      transit: { label: '✈️ 交通', short: '交通', badgeClass: 'cat-transit', color: '#475569' }
     };
 
     const DEFAULT_TITLE = '✈️ 沖繩自由行行程表';
@@ -1264,6 +1472,7 @@
       editingIndex: null,
       selectedCat: 'play',
       dragSourceIndex: null,
+      openMenuIdx: null,
       theme: 'light',
       budgetExpanded: false,
       undoPayload: null
@@ -1846,17 +2055,17 @@
       });
 
       const filters = [
-        { key: 'all', label: '全部' },
-        { key: 'eat', label: CATEGORIES.eat.label },
-        { key: 'play', label: CATEGORIES.play.label },
-        { key: 'shop', label: CATEGORIES.shop.label },
-        { key: 'transit', label: CATEGORIES.transit.label }
+        { key: 'all', html: `全部 ${counts.all}` },
+        { key: 'eat', html: `<span class="desktop-only">🍽️ </span>吃 ${counts.eat}` },
+        { key: 'play', html: `<span class="desktop-only">🏝️ </span>玩 ${counts.play}` },
+        { key: 'shop', html: `<span class="desktop-only">🛍️ </span>買 ${counts.shop}` },
+        { key: 'transit', html: `<span class="desktop-only">✈️ </span>交通 ${counts.transit}` }
       ];
 
       categoryFiltersEl.innerHTML = filters
         .map((f) => {
           const activeCls = state.activeFilter === f.key ? ' active' : '';
-          return `<button type="button" data-filter="${f.key}" class="filter-pill${activeCls}">${f.label} (${counts[f.key]})</button>`;
+          return `<button type="button" data-filter="${f.key}" class="filter-pill${activeCls}">${f.html}</button>`;
         })
         .join('');
     }
@@ -1907,7 +2116,7 @@
           </div>
           <div class="hotel-actions">
             ${mapBtn}
-            <button id="edit-hotel-btn" type="button" class="icon-btn" title="編輯住宿">✎ 編輯</button>
+            <button id="edit-hotel-btn" type="button" class="icon-btn" title="編輯住宿" aria-label="編輯住宿">✎<span class="desktop-only"> 編輯</span></button>
           </div>
         </div>
       `;
@@ -1925,6 +2134,7 @@
         .filter(({ item }) => state.activeFilter === 'all' || item.cat === state.activeFilter);
 
       if (indexedItems.length === 0) {
+        itineraryListEl.classList.remove('timeline-mode');
         const isLockedEmpty =
           (syncRuntime.status === 'need_code' || syncRuntime.status === 'error') &&
           state.days.every((d) => d.items.length === 0 && !d.hotel);
@@ -1953,6 +2163,7 @@
         return;
       }
 
+      itineraryListEl.classList.add('timeline-mode');
       const hint = !canReorder
         ? `<div style="font-size:12px;color:var(--muted);padding:0 4px;">💡 切換回「全部」分類即可調整行程順序</div>`
         : '';
@@ -1963,6 +2174,7 @@
           const mapHref = sanitizeUrl(item.map, item.name);
           const webHref = item.webUrl ? sanitizeUrl(item.webUrl, null) : '';
           const costNum = Number(item.cost) || 0;
+          const isMenuOpen = state.openMenuIdx === idx;
 
           const driveHtml = item.driveTime
             ? `
@@ -1982,10 +2194,15 @@
               ? `<button type="button" data-quick-cost="${idx}" class="cost-btn has-cost mono" title="點擊修改花費">¥${formatNum(costNum)}</button>`
               : `<button type="button" data-quick-cost="${idx}" class="cost-btn no-cost">+ 記花費</button>`;
 
+          const mobileMetaParts = [catInfo.short];
+          if (costNum > 0) mobileMetaParts.push(`¥${formatNum(costNum)}`);
+          if (item.note) mobileMetaParts.push(item.note);
+          const mobileMetaHtml = `<div class="mobile-meta">${escapeHtml(mobileMetaParts.join(' · '))}</div>`;
+
           const noteHtml = item.note ? `<p class="item-note">${escapeHtml(item.note)}</p>` : '';
 
           const webLinkHtml = webHref
-            ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer" class="icon-btn">🔗 網頁</a>`
+            ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer" class="icon-btn" title="相關網頁" aria-label="相關網頁">🔗<span class="desktop-only"> 網頁</span></a>`
             : '';
 
           const isFirst = idx === 0;
@@ -1997,35 +2214,53 @@
             `
             : '';
 
+          const drawerHtml = isMenuOpen
+            ? `
+              <div class="mobile-drawer">
+                <button type="button" data-move-up="${idx}" ${!canReorder || isFirst ? 'disabled' : ''} class="drawer-btn">↑ 上移</button>
+                <button type="button" data-move-down="${idx}" ${!canReorder || isLast ? 'disabled' : ''} class="drawer-btn">↓ 下移</button>
+                <button type="button" data-quick-cost="${idx}" class="drawer-btn">¥ 花費</button>
+                <button type="button" data-edit-idx="${idx}" class="drawer-btn">✎ 編輯</button>
+                <button type="button" data-delete-idx="${idx}" class="drawer-btn danger">✕ 刪除</button>
+              </div>
+            `
+            : '';
+
           return `
-            <div>
+            <div class="timeline-item-wrap">
+              <span class="timeline-dot" style="background:${catInfo.color};"></span>
               ${driveHtml}
               <article data-item-idx="${idx}" ${canReorder ? 'draggable="true"' : ''} class="card item-card">
-                <div class="item-top">
-                  ${canReorder ? '<span class="drag-handle" title="拖曳調整順序">⋮⋮</span>' : ''}
-                  <span class="order-badge">${visualPos + 1}</span>
-                  <div class="item-main">
-                    <div class="item-badges">
-                      <span class="cat-badge ${catInfo.badgeClass}">${catInfo.label}</span>
-                      ${timeHtml}
-                      <h3 class="item-title">${escapeHtml(item.name)}</h3>
-                      ${costHtml}
+                <div class="item-main-row">
+                  <div class="item-top">
+                    ${canReorder ? '<span class="drag-handle" title="拖曳調整順序">⋮⋮</span>' : ''}
+                    <span class="order-badge">${visualPos + 1}</span>
+                    <div class="item-main">
+                      <div class="item-badges">
+                        <span class="cat-badge ${catInfo.badgeClass}">${catInfo.label}</span>
+                        ${timeHtml}
+                        <h3 class="item-title">${escapeHtml(item.name)}</h3>
+                        ${costHtml}
+                      </div>
+                      ${mobileMetaHtml}
+                      ${noteHtml}
                     </div>
-                    ${noteHtml}
                   </div>
-                </div>
 
-                <div class="item-actions">
-                  <div class="item-links">
-                    <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="nav-btn">🗺️ 導航</a>
-                    ${webLinkHtml}
-                  </div>
-                  <div class="item-tools">
-                    ${reorderHtml}
-                    <button type="button" data-edit-idx="${idx}" class="icon-btn" title="編輯" aria-label="編輯">✎</button>
-                    <button type="button" data-delete-idx="${idx}" class="icon-btn danger" title="刪除" aria-label="刪除">✕</button>
+                  <div class="item-actions">
+                    <div class="item-links">
+                      <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="nav-btn">🗺️ 導航</a>
+                      ${webLinkHtml}
+                      <button type="button" data-toggle-more="${idx}" class="icon-btn mobile-more-btn" title="更多操作" aria-label="更多操作">${isMenuOpen ? '▴' : '⋯'}</button>
+                    </div>
+                    <div class="desktop-tools">
+                      ${reorderHtml}
+                      <button type="button" data-edit-idx="${idx}" class="icon-btn" title="編輯" aria-label="編輯">✎</button>
+                      <button type="button" data-delete-idx="${idx}" class="icon-btn danger" title="刪除" aria-label="刪除">✕</button>
+                    </div>
                   </div>
                 </div>
+                ${drawerHtml}
               </article>
             </div>
           `;
@@ -2164,6 +2399,7 @@
       if (!btn) return;
       state.activeDayId = btn.getAttribute('data-day');
       state.editingHotel = false;
+      state.openMenuIdx = null;
       renderAll();
       const activeTab = dayTabsEl.querySelector(`[data-day="${CSS.escape(state.activeDayId)}"]`);
       if (activeTab && activeTab.scrollIntoView) {
@@ -2175,6 +2411,7 @@
       const btn = e.target.closest('[data-filter]');
       if (!btn) return;
       state.activeFilter = btn.getAttribute('data-filter');
+      state.openMenuIdx = null;
       renderAll();
     });
 
@@ -2234,11 +2471,20 @@
     itineraryListEl.addEventListener('click', (e) => {
       const day = getActiveDay();
 
+      const moreBtn = e.target.closest('[data-toggle-more]');
+      if (moreBtn) {
+        const idx = Number(moreBtn.getAttribute('data-toggle-more'));
+        state.openMenuIdx = state.openMenuIdx === idx ? null : idx;
+        renderItems(day);
+        return;
+      }
+
       const upBtn = e.target.closest('[data-move-up]');
       if (upBtn) {
         const idx = Number(upBtn.getAttribute('data-move-up'));
         if (idx > 0 && idx < day.items.length) {
           [day.items[idx - 1], day.items[idx]] = [day.items[idx], day.items[idx - 1]];
+          if (state.openMenuIdx === idx) state.openMenuIdx = idx - 1;
           saveState();
           renderAll();
         }
@@ -2250,6 +2496,7 @@
         const idx = Number(downBtn.getAttribute('data-move-down'));
         if (idx >= 0 && idx < day.items.length - 1) {
           [day.items[idx], day.items[idx + 1]] = [day.items[idx + 1], day.items[idx]];
+          if (state.openMenuIdx === idx) state.openMenuIdx = idx + 1;
           saveState();
           renderAll();
         }
@@ -2274,6 +2521,7 @@
         if (!Number.isNaN(idx) && idx >= 0 && idx < day.items.length) {
           const deletedItem = day.items.splice(idx, 1)[0];
           const dayIdSnapshot = day.id;
+          state.openMenuIdx = null;
           saveState();
           renderAll();
           showToast(`已刪除「${deletedItem.name}」`, () => {
