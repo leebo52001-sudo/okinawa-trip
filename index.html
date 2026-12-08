@@ -1767,14 +1767,15 @@
     // =========================================================================
     function resolveSyncSettings() {
       const params = new URLSearchParams(window.location.search);
-      const urlCode = sanitizeRoomCode(params.get('code'));
+      let rawUrlCode = params.get('code');
+      if (!rawUrlCode && window.location.hash) {
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        rawUrlCode = hashParams.get('code');
+      }
+      const urlCode = sanitizeRoomCode(rawUrlCode);
       if (urlCode) {
         try {
           localStorage.setItem(ROOM_CODE_KEY, urlCode);
-          params.delete('code');
-          const nextSearch = params.toString();
-          const cleanUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
-          window.history.replaceState({}, '', cleanUrl);
         } catch (e) {}
       }
 
@@ -1788,7 +1789,7 @@
       } catch (e) {}
 
       syncRuntime.dbUrl = (FIREBASE_CONFIG.databaseURL || storedDbUrl || '').trim().replace(/\/+$/, '');
-      syncRuntime.roomCode = sanitizeRoomCode(storedCode);
+      syncRuntime.roomCode = urlCode || sanitizeRoomCode(storedCode);
       syncRuntime.nickname = storedNick.trim();
     }
 
