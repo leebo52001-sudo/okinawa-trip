@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="沖繩行程" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>沖繩旅遊互動行程表</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230e7490'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ccircle cx='96' cy='32' r='14' fill='%23fde047' opacity='0.9'/%3E%3Cpath d='M0 88 Q32 72 64 88 T128 88 L128 128 L0 128 Z' fill='%23ffffff' opacity='0.25'/%3E%3Ctext x='64' y='74' font-size='54' text-anchor='middle'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230e7490'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='135' cy='45' r='20' fill='%23fde047' opacity='0.9'/%3E%3Cpath d='M0 126 Q45 104 90 126 T180 126 L180 180 L0 180 Z' fill='%23ffffff' opacity='0.25'/%3E%3Ctext x='90' y='108' font-size='76' text-anchor='middle'%3E%F0%9F%8C%B4%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --card-subtle: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --ocean: #0284c7;
+      --ocean-light: #06b6d4;
+      --ocean-deep: #0e7490;
+      --danger: #dc2626;
+      --sticky-bg: rgba(240, 249, 255, 0.88);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.18);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1623;
+      --card: #122234;
+      --card-subtle: #182c42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #28425e;
+      --border-soft: #1e344c;
+      --sticky-bg: rgba(11, 22, 35, 0.88);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(254, 240, 138, 0.36) 0%, rgba(254, 240, 138, 0) 40%),
+        linear-gradient(135deg, #0e7490 0%, #0284c7 52%, #06b6d4 100%);
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      max-width: 896px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-wave {
+      display: block;
+      width: 100%;
+      height: 26px;
+      color: var(--bg);
+      pointer-events: none;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 896px;
+      margin: 0 auto;
+      padding: 0 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Budget Card */
+    .budget-card {
+      margin-top: -22px;
+      position: relative;
+      z-index: 10;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .budget-mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 36px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .budget-mobile-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .budget-toggle-caret {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+    }
+
+    .budget-grid {
+      display: none;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .budget-card.expanded .budget-grid {
+      display: grid;
+    }
+
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-sub.over {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .inline-num-input {
+      width: 72px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-align: right;
+      font-size: 16px;
+    }
+
+    .budget-num-input {
+      width: 100%;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4 0%, #0284c7 100%);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Sticky Day Tabs */
+    .day-tabs-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: 0 -14px;
+      padding: 8px 14px;
+      background: var(--sticky-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .day-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .day-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-tab {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-tab:hover {
+      color: var(--text);
+    }
+
+    .day-tab.active {
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--ocean);
+      color: #ffffff;
+      border-color: var(--ocean);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ocean);
+    }
+
+    .desktop-add-btn {
+      display: none;
+    }
+
+    /* Hotel Card */
+    .hotel-card {
+      padding: 12px 14px;
+    }
+
+    .hotel-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hotel-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hotel-tag {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+      color: var(--text);
+    }
+
+    .hotel-name {
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hotel-name.empty {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .hotel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Timeline & Itinerary Cards */
+    .itinerary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drive-connector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 16px;
+      margin-bottom: 4px;
+    }
+
+    .drive-line {
+      width: 2px;
+      height: 16px;
+      border-left: 2px dashed rgba(6, 182, 212, 0.7);
+    }
+
+    .drive-pill {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      color: var(--text);
+    }
+
+    .item-card {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .item-card.dragging {
+      opacity: 0.45;
+    }
+
+    .item-card.drag-over {
+      outline: 2px dashed var(--ocean-light);
+      outline-offset: 2px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .drag-handle {
+      display: none;
+      color: var(--muted);
+      cursor: grab;
+      padding: 4px 2px;
+      user-select: none;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .order-badge {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: #ffffff;
+    }
+
+    .cat-eat { background-color: #ea580c; }
+    .cat-play { background-color: #0891b2; }
+    .cat-shop { background-color: #db2777; }
+    .cat-transit { background-color: #475569; }
+
+    .time-badge {
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card-subtle);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .cost-btn {
+      min-height: 26px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cost-btn.has-cost {
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .cost-btn.no-cost {
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .item-note {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .item-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      color: var(--ocean);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .nav-btn {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--card-subtle);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.danger {
+      color: var(--danger);
+    }
+
+    .item-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      border-style: dashed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Mobile Floating Action Button */
+    .fab-add {
+      position: fixed;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 30;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modals (Bottom Sheet on Mobile, Dialog on Desktop) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetUp 0.18s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(20px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--ocean);
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cat-pick-btn {
+      min-height: 40px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-pick-btn.selected {
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .sync-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      max-width: calc(100vw - 28px);
+    }
+
+    .toast-undo {
+      border: none;
+      background: #06b6d4;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Desktop Breakpoint (>= 640px) */
+    @media (min-width: 640px) {
+      .hero-inner {
+        padding: 28px 20px 48px;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .container {
+        padding: 0 20px 48px;
+      }
+
+      .day-tabs-wrap {
+        margin: 0 -20px;
+        padding: 10px 20px;
+      }
+
+      .budget-mobile-toggle {
+        display: none;
+      }
+
+      .budget-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .inline-num-input,
+      .budget-num-input,
+      .field-input {
+        font-size: 14px;
+      }
+
+      .desktop-add-btn {
+        display: inline-flex;
+      }
+
+      .fab-add {
+        display: none;
+      }
+
+      .drag-handle {
+        display: inline-block;
+      }
+
+      .item-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .item-actions {
+        border-top: none;
+        padding-top: 0;
+        flex-shrink: 0;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+
+      .modal-panel {
+        border-radius: 20px;
+      }
+
+      .field-row-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top-row">
+        <button id="sync-status-btn" type="button" class="glass-btn">💾 本機模式</button>
+        <div class="hero-actions">
+          <button id="settings-btn" type="button" class="glass-btn">⚙️ 備份</button>
+          <button id="theme-toggle-btn" type="button" class="glass-btn" aria-label="切換深淺色">🌙</button>
+        </div>
+      </div>
+      <h1 id="trip-title" class="hero-title">✈️ 沖繩自由行行程表</h1>
+      <p class="hero-sub">
+        <span>🌴 沖繩海島風・手機／電腦雙用行程表</span>
+        <span id="sync-meta" class="hidden"></span>
+      </p>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="currentColor" d="M0,24 C240,48 480,0 720,24 C960,48 1200,0 1440,24 L1440,48 L0,48 Z" />
+    </svg>
+  </header>
+
+  <main class="container">
+    <!-- Budget & Expense Card -->
+    <section id="budget-card" class="card budget-card" aria-label="預算與花費總覽">
+      <button id="budget-mobile-toggle" type="button" class="budget-mobile-toggle" aria-expanded="false">
+        <span class="budget-mobile-left">
+          <span>💴 總花費</span>
+          <span id="mobile-total-jpy" class="mono">¥0</span>
+          <span id="mobile-budget-pct" class="mono" style="color: var(--muted);">(0%)</span>
+        </span>
+        <span id="budget-toggle-caret" class="budget-toggle-caret">展開預算 ▾</span>
+      </button>
+
+      <div id="budget-details" class="budget-grid">
+        <div class="kpi-box">
+          <div class="kpi-head">
+            <span>行程總花費</span>
+            <label style="display:flex;align-items:center;gap:4px;">
+              <span>匯率</span>
+              <input id="rate-input" type="number" step="0.001" min="0.01" class="inline-num-input mono" />
+            </label>
+          </div>
+          <div id="total-jpy-display" class="kpi-val mono">¥0</div>
+          <div id="total-twd-display" class="kpi-sub mono">≈ NT$ 0</div>
+        </div>
+
+        <div class="kpi-box">
+          <div id="day-cost-label" class="kpi-head">本日花費（D1）</div>
+          <div id="day-jpy-display" class="kpi-val mono">¥0</div>
+          <div id="day-twd-display" class="kpi-sub mono">≈ NT$ 0</div>
+        </div>
+
+        <div class="kpi-box">
+          <div class="kpi-head">
+            <span>總預算（日圓 ¥）</span>
+            <span id="budget-pct-label" class="mono">0%</span>
+          </div>
+          <input id="budget-input" type="number" min="0" step="1000" class="budget-num-input mono" />
+          <div id="budget-remain-display" class="kpi-sub mono">剩餘 ¥150,000</div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="budget-bar" class="progress-bar"></div>
+      </div>
+    </section>
+
+    <!-- Sticky 9-Day Tabs -->
+    <div class="day-tabs-wrap">
+      <nav id="day-tabs" class="day-tabs" aria-label="行程天數切換"></nav>
+    </div>
+
+    <!-- Category Filters & Desktop Add Button -->
+    <div class="controls-bar">
+      <div id="category-filters" class="filter-pills"></div>
+      <button id="desktop-add-btn" type="button" class="btn-primary desktop-add-btn">+ 新增行程</button>
+    </div>
+
+    <!-- Accommodation Card -->
+    <section id="hotel-card" class="card hotel-card" aria-label="本日住宿"></section>
+
+    <!-- Timeline Itinerary List -->
+    <section id="itinerary-list" class="itinerary-list" aria-label="當日行程列表"></section>
+  </main>
+
+  <!-- Mobile Floating Action Button -->
+  <button id="mobile-fab-btn" type="button" class="fab-add">+ 新增行程</button>
+
+  <!-- Add / Edit Bottom-Sheet Modal -->
+  <div id="item-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="item-modal-title" class="modal-title">新增行程</h2>
+        <button id="close-item-modal-btn" type="button" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <form id="item-form" class="modal-body">
+        <div class="field-group">
+          <label for="field-name" class="field-label">景點／餐廳名稱 <span style="color:var(--danger)">*</span></label>
+          <input id="field-name" type="text" required placeholder="例如：美麗海水族館、暖暮拉麵" class="field-input" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">分類標籤</span>
+          <div id="modal-cat-group" class="cat-grid"></div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="field-time" class="field-label">預計時間（選填）</label>
+            <input id="field-time" type="text" placeholder="例如：13:10" class="field-input" />
+          </div>
+          <div class="field-group">
+            <label for="field-drive" class="field-label">預估車程（選填）</label>
+            <input id="field-drive" type="text" placeholder="例如：約 45 分鐘" class="field-input" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="field-cost" class="field-label">
+            <span>預估／實際花費（日圓 ¥，選填）</span>
+            <span id="field-cost-twd" class="mono" style="color:var(--muted);font-weight:400;">≈ NT$ 0</span>
+          </label>
+          <input id="field-cost" type="number" min="0" step="100" placeholder="0" class="field-input mono" />
+        </div>
+
+        <div class="field-group">
+          <label for="field-note" class="field-label">備註（選填）</label>
+          <input id="field-note" type="text" placeholder="例如：已預約、順便買隔天早餐" class="field-input" />
+        </div>
+
+        <div class="field-group">
+          <label for="field-map" class="field-label">Google Maps 連結（選填）</label>
+          <input id="field-map" type="url" placeholder="留空自動產生沖繩 Google 地圖搜尋連結" class="field-input" />
+        </div>
+
+        <div class="field-group">
+          <label for="field-web" class="field-label">相關網頁連結（選填）</label>
+          <input id="field-web" type="url" placeholder="例如：預約確認頁面或官網連結" class="field-input" />
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancel-item-modal-btn" type="button" class="btn-secondary">取消</button>
+          <button type="submit" class="btn-primary">儲存行程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Cloud Sync Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="sync-modal-title" class="modal-title">☁️ 多人雲端即時同步設定</h2>
+        <button id="close-sync-modal-btn" type="button" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <form id="sync-form" class="modal-body">
+        <div id="sync-status-detail" class="sync-box"></div>
+
+        <div class="field-group">
+          <label for="sync-db-url" class="field-label">Firebase Realtime Database 網址</label>
+          <input
+            id="sync-db-url"
+            type="url"
+            placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"
+            class="field-input"
+          />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="sync-room-code" class="field-label">行程通行碼（Room Passkey）</label>
+            <input
+              id="sync-room-code"
+              type="text"
+              placeholder="請輸入行程通行碼"
+              class="field-input"
+            />
+          </div>
+          <div class="field-group">
+            <label for="sync-nickname" class="field-label">你的暱稱（選填）</label>
+            <input
+              id="sync-nickname"
+              type="text"
+              placeholder="例如：自己或旅伴暱稱"
+              class="field-input"
+            />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="copy-invite-btn" type="button" class="btn-secondary" style="flex:1;">🔗 複製旅伴邀請連結</button>
+          <button id="disconnect-sync-btn" type="button" class="btn-secondary" style="color:var(--danger);">斷開雲端改回本機</button>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancel-sync-modal-btn" type="button" class="btn-secondary">關閉</button>
+          <button type="submit" class="btn-primary">連線並同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">⚙️ 備份與資料管理</h2>
+        <button id="close-settings-modal-btn" type="button" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-box">
+          所有修改都會即時儲存在目前裝置的瀏覽器（離線也能看與編輯）；若要換裝置或雙重保險，可隨時匯出 JSON 備份檔。
+        </div>
+
+        <button id="export-json-btn" type="button" class="btn-primary" style="width:100%;">⬇️ 匯出 JSON 備份檔</button>
+
+        <button id="import-json-btn" type="button" class="btn-secondary" style="width:100%;">⬆️ 匯入 JSON 備份檔</button>
+        <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+
+        <div style="border-top:1px solid var(--border-soft);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
+          <button id="reset-keep-btn" type="button" class="btn-secondary" style="width:100%;color:var(--danger);">
+            🔄 清空為空白行程
+          </button>
+          <div id="reset-confirm-box" class="hidden sync-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="color:var(--danger);font-weight:600;">確定清空目前行程？（可隨時用備份檔匯入還原）</span>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button id="cancel-reset-btn" type="button" class="btn-secondary">取消</button>
+              <button id="confirm-reset-btn" type="button" class="btn-primary" style="background:var(--danger);">確定還原</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button id="toast-undo-btn" type="button" class="toast-undo hidden">復原</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Firebase 雲端即時同步設定區
+    // -------------------------------------------------------------------------
+    // 開通 Firebase Realtime Database 後，將你的資料庫網址填入下方 databaseURL
+    // （範例："https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"）
+    // 填好後上傳 GitHub Pages，所有旅伴只要打開網址並輸入通行碼即可多人共編！
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      databaseURL: "https://okinawa-trip-76f17-default-rtdb.firebaseio.com"
+    };
+
+    const STORAGE_KEY = 'okinawa_trip_v1';
+    const THEME_KEY = 'okinawa_theme';
+    const DB_URL_KEY = 'okinawa_db_url';
+    const ROOM_CODE_KEY = 'okinawa_room_code';
+    const NICKNAME_KEY = 'okinawa_nickname';
+
+    const CATEGORIES = {
+      eat: { label: '🍽️ 吃', badgeClass: 'cat-eat', color: '#ea580c' },
+      play: { label: '🏝️ 玩', badgeClass: 'cat-play', color: '#0891b2' },
+      shop: { label: '🛍️ 買', badgeClass: 'cat-shop', color: '#db2777' },
+      transit: { label: '✈️ 交通', badgeClass: 'cat-transit', color: '#475569' }
+    };
+
+    const DEFAULT_TITLE = '✈️ 沖繩自由行行程表';
+    const INITIAL_DAYS = [
+      { id: 'D1', label: 'Day 1', hotel: null, hotelMap: null, items: [] }
+    ];
+
+    const state = {
+      title: DEFAULT_TITLE,
+      days: cloneData(INITIAL_DAYS),
+      activeDayId: 'D1',
+      activeFilter: 'all',
+      budgetJpy: 150000,
+      rate: 0.215,
+      updatedAt: 0,
+      updatedBy: '',
+      editingHotel: false,
+      modalMode: 'add',
+      editingIndex: null,
+      selectedCat: 'play',
+      dragSourceIndex: null,
+      theme: 'light',
+      budgetExpanded: false,
+      undoPayload: null
+    };
+
+    const syncRuntime = {
+      dbUrl: '',
+      roomCode: '',
+      nickname: '',
+      status: 'local', // 'local' | 'need_code' | 'connecting' | 'connected' | 'offline' | 'error'
+      statusMessage: '',
+      sdkLoaded: false,
+      sdkLoadingPromise: null,
+      roomRef: null,
+      connectedRef: null,
+      roomListener: null,
+      connectedListener: null,
+      lastWrittenAt: 0
+    };
+
+    // DOM Elements
+    const tripTitleEl = document.getElementById('trip-title');
+    const syncStatusBtn = document.getElementById('sync-status-btn');
+    const settingsBtn = document.getElementById('settings-btn');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const syncMetaEl = document.getElementById('sync-meta');
+
+    const budgetCardEl = document.getElementById('budget-card');
+    const budgetMobileToggle = document.getElementById('budget-mobile-toggle');
+    const mobileTotalJpy = document.getElementById('mobile-total-jpy');
+    const mobileBudgetPct = document.getElementById('mobile-budget-pct');
+    const budgetToggleCaret = document.getElementById('budget-toggle-caret');
+    const budgetDetailsEl = document.getElementById('budget-details');
+    const rateInput = document.getElementById('rate-input');
+    const budgetInput = document.getElementById('budget-input');
+    const totalJpyDisplay = document.getElementById('total-jpy-display');
+    const totalTwdDisplay = document.getElementById('total-twd-display');
+    const dayCostLabel = document.getElementById('day-cost-label');
+    const dayJpyDisplay = document.getElementById('day-jpy-display');
+    const dayTwdDisplay = document.getElementById('day-twd-display');
+    const budgetPctLabel = document.getElementById('budget-pct-label');
+    const budgetRemainDisplay = document.getElementById('budget-remain-display');
+    const budgetBar = document.getElementById('budget-bar');
+
+    const dayTabsEl = document.getElementById('day-tabs');
+    const categoryFiltersEl = document.getElementById('category-filters');
+    const desktopAddBtn = document.getElementById('desktop-add-btn');
+    const mobileFabBtn = document.getElementById('mobile-fab-btn');
+    const hotelCardEl = document.getElementById('hotel-card');
+    const itineraryListEl = document.getElementById('itinerary-list');
+
+    // Item Modal
+    const itemModal = document.getElementById('item-modal');
+    const itemModalTitle = document.getElementById('item-modal-title');
+    const closeItemModalBtn = document.getElementById('close-item-modal-btn');
+    const cancelItemModalBtn = document.getElementById('cancel-item-modal-btn');
+    const itemForm = document.getElementById('item-form');
+    const fieldName = document.getElementById('field-name');
+    const modalCatGroup = document.getElementById('modal-cat-group');
+    const fieldTime = document.getElementById('field-time');
+    const fieldDrive = document.getElementById('field-drive');
+    const fieldCost = document.getElementById('field-cost');
+    const fieldCostTwd = document.getElementById('field-cost-twd');
+    const fieldNote = document.getElementById('field-note');
+    const fieldMap = document.getElementById('field-map');
+    const fieldWeb = document.getElementById('field-web');
+
+    // Sync Modal
+    const syncModal = document.getElementById('sync-modal');
+    const closeSyncModalBtn = document.getElementById('close-sync-modal-btn');
+    const cancelSyncModalBtn = document.getElementById('cancel-sync-modal-btn');
+    const syncForm = document.getElementById('sync-form');
+    const syncStatusDetail = document.getElementById('sync-status-detail');
+    const syncDbUrlInput = document.getElementById('sync-db-url');
+    const syncRoomCodeInput = document.getElementById('sync-room-code');
+    const syncNicknameInput = document.getElementById('sync-nickname');
+    const copyInviteBtn = document.getElementById('copy-invite-btn');
+    const disconnectSyncBtn = document.getElementById('disconnect-sync-btn');
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settings-modal');
+    const closeSettingsModalBtn = document.getElementById('close-settings-modal-btn');
+    const exportJsonBtn = document.getElementById('export-json-btn');
+    const importJsonBtn = document.getElementById('import-json-btn');
+    const importJsonInput = document.getElementById('import-json-input');
+    const resetKeepBtn = document.getElementById('reset-keep-btn');
+    const resetConfirmBox = document.getElementById('reset-confirm-box');
+    const cancelResetBtn = document.getElementById('cancel-reset-btn');
+    const confirmResetBtn = document.getElementById('confirm-reset-btn');
+
+    // Toast
+    const toastEl = document.getElementById('toast');
+    const toastMessageEl = document.getElementById('toast-message');
+    const toastUndoBtn = document.getElementById('toast-undo-btn');
+    let toastTimer = null;
+
+    function cloneData(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url, fallbackQuery) {
+      if (url) {
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+          }
+        } catch (e) {}
+      }
+      if (fallbackQuery === null) return '';
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((fallbackQuery || '') + ' 沖繩');
+    }
+
+    function sanitizeRoomCode(raw) {
+      return String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function formatNum(n) {
+      return Math.round(Number(n) || 0).toLocaleString('zh-TW');
+    }
+
+    function toTwd(jpy) {
+      return Math.round((Number(jpy) || 0) * state.rate);
+    }
+
+    function getActiveDay() {
+      return state.days.find((d) => d.id === state.activeDayId) || state.days[0];
+    }
+
+    function normalizeTripPayload(raw) {
+      if (!raw || !Array.isArray(raw.days) || raw.days.length === 0) return null;
+      const days = raw.days.map((d, idx) => {
+        const fallback = INITIAL_DAYS[idx] || { id: `D${idx + 1}`, label: `D${idx + 1}` };
+        const rawItems = Array.isArray(d.items)
+          ? d.items
+          : d.items && typeof d.items === 'object'
+          ? Object.values(d.items)
+          : [];
+        const items = rawItems
+          .filter((item) => item && typeof item.name === 'string' && item.name.trim())
+          .map((item) => {
+            const clean = {
+              name: item.name.trim(),
+              cat: CATEGORIES[item.cat] ? item.cat : 'play',
+              cost: Math.max(0, Number(item.cost) || 0),
+              map: sanitizeUrl(item.map, item.name.trim())
+            };
+            if (item.time) clean.time = String(item.time);
+            if (item.driveTime) clean.driveTime = String(item.driveTime);
+            if (item.note) clean.note = String(item.note);
+            if (item.webUrl) {
+              const safeWeb = sanitizeUrl(item.webUrl, null);
+              if (safeWeb) clean.webUrl = safeWeb;
+            }
+            return clean;
+          });
+        return {
+          id: String(d.id || fallback.id),
+          label: String(d.label || fallback.label),
+          hotel: d.hotel ? String(d.hotel) : null,
+          hotelMap: d.hotel ? sanitizeUrl(d.hotelMap, d.hotel) : null,
+          items
+        };
+      });
+
+      return {
+        title: raw.title ? String(raw.title) : DEFAULT_TITLE,
+        days,
+        budgetJpy: Math.max(0, Number(raw.budgetJpy) || 150000),
+        rate: Number(raw.rate) > 0 ? Number(raw.rate) : 0.215,
+        updatedAt: Number(raw.updatedAt) || 0,
+        updatedBy: raw.updatedBy ? String(raw.updatedBy) : ''
+      };
+    }
+
+    function buildCleanPayload() {
+      const payload = {
+        title: state.title || DEFAULT_TITLE,
+        days: state.days.map((d) => ({
+          id: d.id,
+          label: d.label,
+          hotel: d.hotel || null,
+          hotelMap: d.hotel ? d.hotelMap || null : null,
+          items: (d.items || []).map((item) => {
+            const clean = {
+              name: item.name,
+              cat: item.cat || 'play',
+              cost: Math.max(0, Number(item.cost) || 0),
+              map: item.map
+            };
+            if (item.time) clean.time = item.time;
+            if (item.driveTime) clean.driveTime = item.driveTime;
+            if (item.note) clean.note = item.note;
+            if (item.webUrl) clean.webUrl = item.webUrl;
+            return clean;
+          })
+        })),
+        budgetJpy: state.budgetJpy,
+        rate: state.rate,
+        updatedAt: state.updatedAt,
+        updatedBy: state.updatedBy || ''
+      };
+      return JSON.parse(JSON.stringify(payload));
+    }
+
+    function loadLocalState() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          state.theme = savedTheme;
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = normalizeTripPayload(JSON.parse(saved));
+          if (parsed) {
+            state.title = parsed.title;
+            state.days = parsed.days;
+            if (!state.days.some((d) => d.id === state.activeDayId)) {
+              state.activeDayId = state.days[0].id;
+            }
+            state.budgetJpy = parsed.budgetJpy;
+            state.rate = parsed.rate;
+            state.updatedAt = parsed.updatedAt;
+            state.updatedBy = parsed.updatedBy;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState(pushRemote = true) {
+      state.updatedAt = Date.now();
+      state.updatedBy = syncRuntime.nickname || '';
+      const payload = buildCleanPayload();
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+
+      if (pushRemote && syncRuntime.roomRef) {
+        syncRuntime.lastWrittenAt = payload.updatedAt;
+        syncRuntime.roomRef.set(payload).catch((err) => {
+          const msg = String(err && err.message || '');
+          if (msg.toLowerCase().includes('permission')) {
+            syncRuntime.status = 'error';
+            syncRuntime.statusMessage = '通行碼錯誤或 Firebase 規則未允許寫入，已先暫存於本機';
+            showToast('通行碼錯誤或尚未設定 Firebase 規則，改為暫存本機');
+          } else {
+            syncRuntime.status = 'offline';
+            syncRuntime.statusMessage = '目前無法連上雲端，修改已先暫存於本機';
+          }
+          renderSyncIndicators();
+        });
+      }
+      renderSyncIndicators();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      themeToggleBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      try {
+        localStorage.setItem(THEME_KEY, state.theme);
+      } catch (e) {}
+    }
+
+    function showToast(message, undoHandler = null) {
+      toastMessageEl.textContent = message;
+      state.undoPayload = undoHandler;
+      if (undoHandler) {
+        toastUndoBtn.classList.remove('hidden');
+      } else {
+        toastUndoBtn.classList.add('hidden');
+      }
+      toastEl.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+        state.undoPayload = null;
+      }, 5000);
+    }
+
+    // =========================================================================
+    // Firebase Realtime Database Sync
+    // =========================================================================
+    function resolveSyncSettings() {
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = sanitizeRoomCode(params.get('code'));
+      if (urlCode) {
+        try {
+          localStorage.setItem(ROOM_CODE_KEY, urlCode);
+          params.delete('code');
+          const nextSearch = params.toString();
+          const cleanUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+        } catch (e) {}
+      }
+
+      let storedDbUrl = '';
+      let storedCode = '';
+      let storedNick = '';
+      try {
+        storedDbUrl = localStorage.getItem(DB_URL_KEY) || '';
+        storedCode = localStorage.getItem(ROOM_CODE_KEY) || '';
+        storedNick = localStorage.getItem(NICKNAME_KEY) || '';
+      } catch (e) {}
+
+      syncRuntime.dbUrl = (FIREBASE_CONFIG.databaseURL || storedDbUrl || '').trim().replace(/\/+$/, '');
+      syncRuntime.roomCode = sanitizeRoomCode(storedCode);
+      syncRuntime.nickname = storedNick.trim();
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.getAttribute('data-loaded') === 'true') {
+            resolve();
+          } else {
+            existing.addEventListener('load', () => resolve(), { once: true });
+            existing.addEventListener('error', () => reject(new Error('Script load failed')), { once: true });
+          }
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => {
+          s.setAttribute('data-loaded', 'true');
+          resolve();
+        };
+        s.onerror = () => reject(new Error('Script load failed: ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureFirebaseSdk() {
+      if (syncRuntime.sdkLoaded && window.firebase) return;
+      if (!syncRuntime.sdkLoadingPromise) {
+        syncRuntime.sdkLoadingPromise = (async () => {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');
+          syncRuntime.sdkLoaded = true;
+        })();
+      }
+      await syncRuntime.sdkLoadingPromise;
+    }
+
+    function detachFirebaseListeners() {
+      if (syncRuntime.roomRef && syncRuntime.roomListener) {
+        syncRuntime.roomRef.off('value', syncRuntime.roomListener);
+      }
+      if (syncRuntime.connectedRef && syncRuntime.connectedListener) {
+        syncRuntime.connectedRef.off('value', syncRuntime.connectedListener);
+      }
+      syncRuntime.roomRef = null;
+      syncRuntime.connectedRef = null;
+      syncRuntime.roomListener = null;
+      syncRuntime.connectedListener = null;
+    }
+
+    async function connectCloudSync() {
+      detachFirebaseListeners();
+
+      if (!syncRuntime.dbUrl) {
+        syncRuntime.status = 'local';
+        syncRuntime.statusMessage = '目前為本機模式（資料只存在這個裝置）。設定 Firebase 網址與通行碼後即可多人即時共編。';
+        renderSyncIndicators();
+        return;
+      }
+
+      if (!syncRuntime.roomCode) {
+        syncRuntime.status = 'need_code';
+        syncRuntime.statusMessage = '已偵測到雲端資料庫，請輸入跟旅伴約好的「行程通行碼」即可開始同步。';
+        renderSyncIndicators();
+        renderItems(getActiveDay());
+        return;
+      }
+
+      syncRuntime.status = 'connecting';
+      syncRuntime.statusMessage = '正在連線至 Firebase 雲端資料庫…';
+      renderSyncIndicators();
+
+      try {
+        await ensureFirebaseSdk();
+        const appName = 'okinawaTripSync';
+        let app = window.firebase.apps.find((a) => a.name === appName);
+        if (app) {
+          const existingUrl = (app.options && app.options.databaseURL || '').replace(/\/+$/, '');
+          if (existingUrl !== syncRuntime.dbUrl) {
+            await app.delete();
+            app = null;
+          }
+        }
+        if (!app) {
+          app = window.firebase.initializeApp({ databaseURL: syncRuntime.dbUrl }, appName);
+        }
+
+        const db = app.database();
+        syncRuntime.connectedRef = db.ref('.info/connected');
+        syncRuntime.connectedListener = (snap) => {
+          const isOnline = snap.val() === true;
+          if (isOnline && syncRuntime.status !== 'error') {
+            syncRuntime.status = 'connected';
+            syncRuntime.statusMessage = `已連線房間「${syncRuntime.roomCode}」，任何修改會即時同步給所有旅伴。`;
+          } else if (!isOnline && syncRuntime.status === 'connected') {
+            syncRuntime.status = 'offline';
+            syncRuntime.statusMessage = '網路暫時中斷，修改會先暫存本機並在連線後更新。';
+          }
+          renderSyncIndicators();
+        };
+        syncRuntime.connectedRef.on('value', syncRuntime.connectedListener);
+
+        syncRuntime.roomRef = db.ref('rooms/' + syncRuntime.roomCode);
+        syncRuntime.roomListener = (snapshot) => {
+          const val = snapshot.val();
+          if (!val) {
+            const hasLocalData = state.days.some((d) => (d.items && d.items.length > 0) || d.hotel);
+            if (hasLocalData) {
+              const payload = buildCleanPayload();
+              payload.updatedAt = payload.updatedAt || Date.now();
+              syncRuntime.lastWrittenAt = payload.updatedAt;
+              syncRuntime.roomRef.set(payload).catch(() => {});
+              syncRuntime.status = 'connected';
+              syncRuntime.statusMessage = `已建立並同步房間「${syncRuntime.roomCode}」。`;
+            } else {
+              syncRuntime.status = 'connected';
+              syncRuntime.statusMessage = `已連線房間「${syncRuntime.roomCode}」，目前尚無行程資料，可開始新增。`;
+            }
+            renderSyncIndicators();
+            return;
+          }
+
+          const normalized = normalizeTripPayload(val);
+          if (!normalized) return;
+
+          if (normalized.updatedAt && normalized.updatedAt === syncRuntime.lastWrittenAt) {
+            return;
+          }
+
+          if (!state.updatedAt || normalized.updatedAt !== state.updatedAt) {
+            state.title = normalized.title;
+            state.days = normalized.days;
+            if (!state.days.some((d) => d.id === state.activeDayId)) {
+              state.activeDayId = state.days[0].id;
+            }
+            state.budgetJpy = normalized.budgetJpy;
+            state.rate = normalized.rate;
+            state.updatedAt = normalized.updatedAt;
+            state.updatedBy = normalized.updatedBy;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(buildCleanPayload()));
+            } catch (e) {}
+            renderAll();
+          }
+        };
+
+        syncRuntime.roomRef.on('value', syncRuntime.roomListener, (err) => {
+          const msg = String(err && err.message || '');
+          syncRuntime.status = 'error';
+          syncRuntime.statusMessage = msg.toLowerCase().includes('permission')
+            ? '通行碼錯誤，或 Firebase Rules 尚未開放此房間通行碼。'
+            : '無法讀取雲端資料庫，目前暫以本機資料顯示。';
+          renderSyncIndicators();
+          renderItems(getActiveDay());
+        });
+      } catch (e) {
+        syncRuntime.sdkLoadingPromise = null;
+        syncRuntime.status = 'offline';
+        syncRuntime.statusMessage = '目前處於離線狀態或無法載入雲端模組，已自動切換為本機模式。';
+        renderSyncIndicators();
+      }
+    }
+
+    function renderSyncIndicators() {
+      const labelMap = {
+        local: '💾 本機模式',
+        need_code: '🔒 輸入通行碼',
+        connecting: '⏳ 連線中…',
+        connected: '🟢 雲端同步中',
+        offline: '🟡 離線暫存中',
+        error: '🔴 通行碼錯誤'
+      };
+      syncStatusBtn.textContent = labelMap[syncRuntime.status] || '💾 本機模式';
+
+      if (state.updatedAt > 0) {
+        const dt = new Date(state.updatedAt);
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        const who = state.updatedBy ? `${state.updatedBy} ` : '';
+        syncMetaEl.textContent = `• 最後更新：${who}${hh}:${mm}`;
+        syncMetaEl.classList.remove('hidden');
+      } else {
+        syncMetaEl.classList.add('hidden');
+      }
+
+      if (!syncModal.classList.contains('hidden')) {
+        syncStatusDetail.textContent = syncRuntime.statusMessage || '尚未設定雲端同步，目前資料安全儲存在本機瀏覽器。';
+      }
+    }
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+    function renderBudget() {
+      const totalJpy = state.days.reduce(
+        (sum, day) => sum + day.items.reduce((s, item) => s + (Number(item.cost) || 0), 0),
+        0
+      );
+      const activeDay = getActiveDay();
+      const dayJpy = activeDay.items.reduce((s, item) => s + (Number(item.cost) || 0), 0);
+
+      totalJpyDisplay.textContent = `¥${formatNum(totalJpy)}`;
+      totalTwdDisplay.textContent = `≈ NT$ ${formatNum(toTwd(totalJpy))}`;
+
+      dayCostLabel.textContent = `本日花費（${activeDay.id}）`;
+      dayJpyDisplay.textContent = `¥${formatNum(dayJpy)}`;
+      dayTwdDisplay.textContent = `≈ NT$ ${formatNum(toTwd(dayJpy))}`;
+
+      if (document.activeElement !== rateInput) {
+        rateInput.value = state.rate;
+      }
+      if (document.activeElement !== budgetInput) {
+        budgetInput.value = state.budgetJpy;
+      }
+
+      const budget = Math.max(0, Number(state.budgetJpy) || 0);
+      const remain = budget - totalJpy;
+      const rawPct = budget > 0 ? (totalJpy / budget) * 100 : (totalJpy > 0 ? 100 : 0);
+      const clampedPct = Math.min(100, Math.max(0, rawPct));
+      const pctText = `${Math.round(rawPct)}%`;
+
+      mobileTotalJpy.textContent = `¥${formatNum(totalJpy)}`;
+      mobileBudgetPct.textContent = `(${pctText})`;
+      budgetPctLabel.textContent = pctText;
+
+      if (remain >= 0) {
+        budgetRemainDisplay.textContent = `剩餘 ¥${formatNum(remain)}（約 NT$ ${formatNum(toTwd(remain))}）`;
+        budgetRemainDisplay.className = 'kpi-sub mono';
+      } else {
+        budgetRemainDisplay.textContent = `超支 ¥${formatNum(Math.abs(remain))}（約 NT$ ${formatNum(toTwd(Math.abs(remain)))}）`;
+        budgetRemainDisplay.className = 'kpi-sub mono over';
+      }
+
+      budgetBar.style.width = `${clampedPct}%`;
+      if (rawPct > 100) {
+        budgetBar.style.background = '#ef4444';
+      } else if (rawPct > 80) {
+        budgetBar.style.background = 'linear-gradient(90deg, #f59e0b 0%, #f97316 100%)';
+      } else {
+        budgetBar.style.background = 'linear-gradient(90deg, #06b6d4 0%, #0284c7 100%)';
+      }
+
+      budgetCardEl.classList.toggle('expanded', state.budgetExpanded);
+      budgetMobileToggle.setAttribute('aria-expanded', String(state.budgetExpanded));
+      budgetToggleCaret.textContent = state.budgetExpanded ? '收合預算 ▴' : '展開預算 ▾';
+    }
+
+    function renderTabs() {
+      dayTabsEl.innerHTML = state.days
+        .map((day) => {
+          const activeCls = day.id === state.activeDayId ? ' active' : '';
+          const count = day.items.length > 0 ? ` (${day.items.length})` : '';
+          return `<button type="button" data-day="${escapeHtml(day.id)}" class="day-tab${activeCls}">${escapeHtml(day.label)}${count}</button>`;
+        })
+        .join('');
+    }
+
+    function renderCategoryFilters(day) {
+      const counts = { all: day.items.length, eat: 0, play: 0, shop: 0, transit: 0 };
+      day.items.forEach((item) => {
+        if (counts[item.cat] !== undefined) counts[item.cat] += 1;
+      });
+
+      const filters = [
+        { key: 'all', label: '全部' },
+        { key: 'eat', label: CATEGORIES.eat.label },
+        { key: 'play', label: CATEGORIES.play.label },
+        { key: 'shop', label: CATEGORIES.shop.label },
+        { key: 'transit', label: CATEGORIES.transit.label }
+      ];
+
+      categoryFiltersEl.innerHTML = filters
+        .map((f) => {
+          const activeCls = state.activeFilter === f.key ? ' active' : '';
+          return `<button type="button" data-filter="${f.key}" class="filter-pill${activeCls}">${f.label} (${counts[f.key]})</button>`;
+        })
+        .join('');
+    }
+
+    function renderHotel(day) {
+      if (state.editingHotel) {
+        hotelCardEl.innerHTML = `
+          <form id="hotel-edit-form" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:13px;font-weight:700;">🏨 編輯本日住宿（${escapeHtml(day.id)}）</div>
+            <div class="field-row-2">
+              <input id="hotel-name-input" type="text" value="${escapeHtml(day.hotel || '')}" placeholder="住宿名稱（留空代表無住宿）" class="field-input" />
+              <input id="hotel-map-input" type="url" value="${escapeHtml(day.hotelMap || '')}" placeholder="Google Maps 連結（留空自動產生）" class="field-input" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" id="cancel-hotel-btn" class="btn-secondary">取消</button>
+              <button type="submit" class="btn-primary">儲存住宿</button>
+            </div>
+          </form>
+        `;
+        document.getElementById('cancel-hotel-btn').addEventListener('click', () => {
+          state.editingHotel = false;
+          renderHotel(getActiveDay());
+        });
+        document.getElementById('hotel-edit-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const newName = document.getElementById('hotel-name-input').value.trim();
+          const newMap = document.getElementById('hotel-map-input').value.trim();
+          const active = getActiveDay();
+          active.hotel = newName || null;
+          active.hotelMap = newName ? sanitizeUrl(newMap, newName) : null;
+          state.editingHotel = false;
+          saveState();
+          renderHotel(active);
+          showToast('已更新本日住宿');
+        });
+        return;
+      }
+
+      const mapBtn = day.hotel
+        ? `<a href="${escapeHtml(sanitizeUrl(day.hotelMap, day.hotel))}" target="_blank" rel="noopener noreferrer" class="nav-btn">🗺️ 導航</a>`
+        : '';
+
+      hotelCardEl.innerHTML = `
+        <div class="hotel-row">
+          <div class="hotel-info">
+            <span class="hotel-tag">🏨 本日住宿</span>
+            <span class="hotel-name${day.hotel ? '' : ' empty'}">${day.hotel ? escapeHtml(day.hotel) : '尚未設定住宿'}</span>
+          </div>
+          <div class="hotel-actions">
+            ${mapBtn}
+            <button id="edit-hotel-btn" type="button" class="icon-btn" title="編輯住宿">✎ 編輯</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('edit-hotel-btn').addEventListener('click', () => {
+        state.editingHotel = true;
+        renderHotel(getActiveDay());
+      });
+    }
+
+    function renderItems(day) {
+      const canReorder = state.activeFilter === 'all';
+      const indexedItems = day.items
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => state.activeFilter === 'all' || item.cat === state.activeFilter);
+
+      if (indexedItems.length === 0) {
+        const isLockedEmpty =
+          (syncRuntime.status === 'need_code' || syncRuntime.status === 'error') &&
+          state.days.every((d) => d.items.length === 0 && !d.hotel);
+        if (isLockedEmpty) {
+          itineraryListEl.innerHTML = `
+            <div class="card empty-state">
+              <div style="font-size:15px;font-weight:700;">🔒 此行程受通行碼保護</div>
+              <div style="font-size:13px;color:var(--muted);">輸入行程通行碼後，將自動從雲端載入完整行程並開啟多人即時共編。</div>
+              <button id="unlock-sync-btn" type="button" class="btn-primary">🔑 輸入通行碼解鎖</button>
+            </div>
+          `;
+          document.getElementById('unlock-sync-btn').addEventListener('click', openSyncModal);
+          return;
+        }
+        const msg =
+          day.items.length === 0
+            ? '🏖️ 這天還沒有安排景點，趁海風剛好來新增第一站吧！'
+            : '這個分類下目前沒有行程項目';
+        itineraryListEl.innerHTML = `
+          <div class="card empty-state">
+            <div style="font-size:14px;color:var(--muted);">${msg}</div>
+            <button id="empty-add-btn" type="button" class="btn-primary">+ 新增行程</button>
+          </div>
+        `;
+        document.getElementById('empty-add-btn').addEventListener('click', () => openItemModal('add'));
+        return;
+      }
+
+      const hint = !canReorder
+        ? `<div style="font-size:12px;color:var(--muted);padding:0 4px;">💡 切換回「全部」分類即可調整行程順序</div>`
+        : '';
+
+      const html = indexedItems
+        .map(({ item, idx }, visualPos) => {
+          const catInfo = CATEGORIES[item.cat] || CATEGORIES.play;
+          const mapHref = sanitizeUrl(item.map, item.name);
+          const webHref = item.webUrl ? sanitizeUrl(item.webUrl, null) : '';
+          const costNum = Number(item.cost) || 0;
+
+          const driveHtml = item.driveTime
+            ? `
+              <div class="drive-connector">
+                <span class="drive-line"></span>
+                <span class="drive-pill">🚗 預估車程：${escapeHtml(item.driveTime)}</span>
+              </div>
+            `
+            : '';
+
+          const timeHtml = item.time
+            ? `<span class="time-badge mono">${escapeHtml(item.time)}</span>`
+            : '';
+
+          const costHtml =
+            costNum > 0
+              ? `<button type="button" data-quick-cost="${idx}" class="cost-btn has-cost mono" title="點擊修改花費">¥${formatNum(costNum)}</button>`
+              : `<button type="button" data-quick-cost="${idx}" class="cost-btn no-cost">+ 記花費</button>`;
+
+          const noteHtml = item.note ? `<p class="item-note">${escapeHtml(item.note)}</p>` : '';
+
+          const webLinkHtml = webHref
+            ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer" class="icon-btn">🔗 網頁</a>`
+            : '';
+
+          const isFirst = idx === 0;
+          const isLast = idx === day.items.length - 1;
+          const reorderHtml = canReorder
+            ? `
+              <button type="button" data-move-up="${idx}" ${isFirst ? 'disabled' : ''} class="icon-btn" title="上移" aria-label="上移">↑</button>
+              <button type="button" data-move-down="${idx}" ${isLast ? 'disabled' : ''} class="icon-btn" title="下移" aria-label="下移">↓</button>
+            `
+            : '';
+
+          return `
+            <div>
+              ${driveHtml}
+              <article data-item-idx="${idx}" ${canReorder ? 'draggable="true"' : ''} class="card item-card">
+                <div class="item-top">
+                  ${canReorder ? '<span class="drag-handle" title="拖曳調整順序">⋮⋮</span>' : ''}
+                  <span class="order-badge">${visualPos + 1}</span>
+                  <div class="item-main">
+                    <div class="item-badges">
+                      <span class="cat-badge ${catInfo.badgeClass}">${catInfo.label}</span>
+                      ${timeHtml}
+                      <h3 class="item-title">${escapeHtml(item.name)}</h3>
+                      ${costHtml}
+                    </div>
+                    ${noteHtml}
+                  </div>
+                </div>
+
+                <div class="item-actions">
+                  <div class="item-links">
+                    <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="nav-btn">🗺️ 導航</a>
+                    ${webLinkHtml}
+                  </div>
+                  <div class="item-tools">
+                    ${reorderHtml}
+                    <button type="button" data-edit-idx="${idx}" class="icon-btn" title="編輯" aria-label="編輯">✎</button>
+                    <button type="button" data-delete-idx="${idx}" class="icon-btn danger" title="刪除" aria-label="刪除">✕</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          `;
+        })
+        .join('');
+
+      itineraryListEl.innerHTML = hint + html;
+    }
+
+    function renderAll() {
+      const displayTitle = state.title || DEFAULT_TITLE;
+      tripTitleEl.textContent = displayTitle;
+      document.title = displayTitle.replace(/^✈️\s*/, '');
+      const day = getActiveDay();
+      renderBudget();
+      renderTabs();
+      renderCategoryFilters(day);
+      renderHotel(day);
+      renderItems(day);
+      renderSyncIndicators();
+    }
+
+    // =========================================================================
+    // Modal Helpers
+    // =========================================================================
+    function renderModalCategories() {
+      modalCatGroup.innerHTML = Object.entries(CATEGORIES)
+        .map(([key, info]) => {
+          const selected = state.selectedCat === key;
+          const styleAttr = selected ? `style="background:${info.color};border-color:transparent;"` : '';
+          return `<button type="button" data-modal-cat="${key}" class="cat-pick-btn${selected ? ' selected' : ''}" ${styleAttr}>${info.label}</button>`;
+        })
+        .join('');
+    }
+
+    function updateModalCostPreview() {
+      const val = Number(fieldCost.value) || 0;
+      fieldCostTwd.textContent = `≈ NT$ ${formatNum(toTwd(val))}`;
+    }
+
+    function openItemModal(mode, index = null, focusField = 'name') {
+      state.modalMode = mode;
+      state.editingIndex = index;
+      const day = getActiveDay();
+
+      if (mode === 'edit' && index !== null && day.items[index]) {
+        const item = day.items[index];
+        itemModalTitle.textContent = `編輯行程（${day.id}）`;
+        fieldName.value = item.name || '';
+        state.selectedCat = item.cat || 'play';
+        fieldTime.value = item.time || '';
+        fieldDrive.value = item.driveTime || '';
+        fieldCost.value = item.cost ? String(item.cost) : '';
+        fieldNote.value = item.note || '';
+        fieldMap.value = item.map || '';
+        fieldWeb.value = item.webUrl || '';
+      } else {
+        itemModalTitle.textContent = `新增行程到 ${day.id}`;
+        itemForm.reset();
+        state.selectedCat = 'play';
+      }
+
+      renderModalCategories();
+      updateModalCostPreview();
+      itemModal.classList.remove('hidden');
+
+      setTimeout(() => {
+        if (focusField === 'cost') {
+          fieldCost.focus();
+          fieldCost.select();
+        } else {
+          fieldName.focus();
+        }
+      }, 30);
+    }
+
+    function closeItemModal() {
+      itemModal.classList.add('hidden');
+    }
+
+    function openSyncModal() {
+      syncDbUrlInput.value = syncRuntime.dbUrl;
+      syncRoomCodeInput.value = syncRuntime.roomCode;
+      syncNicknameInput.value = syncRuntime.nickname;
+      syncModal.classList.remove('hidden');
+      renderSyncIndicators();
+      if (syncRuntime.dbUrl) {
+        setTimeout(() => syncRoomCodeInput.focus(), 30);
+      }
+    }
+
+    function closeSyncModal() {
+      syncModal.classList.add('hidden');
+    }
+
+    function openSettingsModal() {
+      resetConfirmBox.classList.add('hidden');
+      settingsModal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    themeToggleBtn.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    });
+
+    budgetMobileToggle.addEventListener('click', () => {
+      state.budgetExpanded = !state.budgetExpanded;
+      renderBudget();
+    });
+
+    rateInput.addEventListener('input', () => {
+      const val = parseFloat(rateInput.value);
+      if (!Number.isNaN(val) && val > 0) {
+        state.rate = val;
+        saveState();
+        renderBudget();
+      }
+    });
+
+    budgetInput.addEventListener('input', () => {
+      const val = parseInt(budgetInput.value, 10);
+      state.budgetJpy = Number.isNaN(val) || val < 0 ? 0 : val;
+      saveState();
+      renderBudget();
+    });
+
+    dayTabsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-day]');
+      if (!btn) return;
+      state.activeDayId = btn.getAttribute('data-day');
+      state.editingHotel = false;
+      renderAll();
+      const activeTab = dayTabsEl.querySelector(`[data-day="${CSS.escape(state.activeDayId)}"]`);
+      if (activeTab && activeTab.scrollIntoView) {
+        activeTab.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    categoryFiltersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      state.activeFilter = btn.getAttribute('data-filter');
+      renderAll();
+    });
+
+    desktopAddBtn.addEventListener('click', () => openItemModal('add'));
+    mobileFabBtn.addEventListener('click', () => openItemModal('add'));
+
+    closeItemModalBtn.addEventListener('click', closeItemModal);
+    cancelItemModalBtn.addEventListener('click', closeItemModal);
+    itemModal.addEventListener('click', (e) => {
+      if (e.target === itemModal) closeItemModal();
+    });
+
+    modalCatGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-modal-cat]');
+      if (!btn) return;
+      state.selectedCat = btn.getAttribute('data-modal-cat');
+      renderModalCategories();
+    });
+
+    fieldCost.addEventListener('input', updateModalCostPreview);
+
+    itemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = fieldName.value.trim();
+      if (!name) return;
+
+      const day = getActiveDay();
+      const rawMap = fieldMap.value.trim();
+      const rawWeb = fieldWeb.value.trim();
+      const newItem = {
+        name,
+        cat: state.selectedCat,
+        cost: Math.max(0, parseInt(fieldCost.value, 10) || 0),
+        map: sanitizeUrl(rawMap, name)
+      };
+      if (fieldTime.value.trim()) newItem.time = fieldTime.value.trim();
+      if (fieldDrive.value.trim()) newItem.driveTime = fieldDrive.value.trim();
+      if (fieldNote.value.trim()) newItem.note = fieldNote.value.trim();
+      if (rawWeb) {
+        const safeWeb = sanitizeUrl(rawWeb, null);
+        if (safeWeb) newItem.webUrl = safeWeb;
+      }
+
+      if (state.modalMode === 'edit' && state.editingIndex !== null && day.items[state.editingIndex]) {
+        day.items[state.editingIndex] = newItem;
+        showToast(`已更新「${name}」`);
+      } else {
+        day.items.push(newItem);
+        showToast(`已新增「${name}」`);
+      }
+
+      closeItemModal();
+      saveState();
+      renderAll();
+    });
+
+    itineraryListEl.addEventListener('click', (e) => {
+      const day = getActiveDay();
+
+      const upBtn = e.target.closest('[data-move-up]');
+      if (upBtn) {
+        const idx = Number(upBtn.getAttribute('data-move-up'));
+        if (idx > 0 && idx < day.items.length) {
+          [day.items[idx - 1], day.items[idx]] = [day.items[idx], day.items[idx - 1]];
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      const downBtn = e.target.closest('[data-move-down]');
+      if (downBtn) {
+        const idx = Number(downBtn.getAttribute('data-move-down'));
+        if (idx >= 0 && idx < day.items.length - 1) {
+          [day.items[idx], day.items[idx + 1]] = [day.items[idx + 1], day.items[idx]];
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-idx]');
+      if (editBtn) {
+        openItemModal('edit', Number(editBtn.getAttribute('data-edit-idx')));
+        return;
+      }
+
+      const quickCostBtn = e.target.closest('[data-quick-cost]');
+      if (quickCostBtn) {
+        openItemModal('edit', Number(quickCostBtn.getAttribute('data-quick-cost')), 'cost');
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-idx]');
+      if (delBtn) {
+        const idx = Number(delBtn.getAttribute('data-delete-idx'));
+        if (!Number.isNaN(idx) && idx >= 0 && idx < day.items.length) {
+          const deletedItem = day.items.splice(idx, 1)[0];
+          const dayIdSnapshot = day.id;
+          saveState();
+          renderAll();
+          showToast(`已刪除「${deletedItem.name}」`, () => {
+            const targetDay = state.days.find((d) => d.id === dayIdSnapshot);
+            if (targetDay) {
+              targetDay.items.splice(Math.min(idx, targetDay.items.length), 0, deletedItem);
+              saveState();
+              renderAll();
+            }
+          });
+        }
+      }
+    });
+
+    toastUndoBtn.addEventListener('click', () => {
+      if (typeof state.undoPayload === 'function') {
+        const fn = state.undoPayload;
+        state.undoPayload = null;
+        toastEl.classList.add('hidden');
+        fn();
+      }
+    });
+
+    // Desktop Drag & Drop
+    itineraryListEl.addEventListener('dragstart', (e) => {
+      const card = e.target.closest('[data-item-idx]');
+      if (!card || state.activeFilter !== 'all') return;
+      state.dragSourceIndex = Number(card.getAttribute('data-item-idx'));
+      card.classList.add('dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(state.dragSourceIndex));
+      }
+    });
+
+    itineraryListEl.addEventListener('dragover', (e) => {
+      if (state.activeFilter !== 'all' || state.dragSourceIndex === null) return;
+      const card = e.target.closest('[data-item-idx]');
+      if (!card) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      card.classList.add('drag-over');
+    });
+
+    itineraryListEl.addEventListener('dragleave', (e) => {
+      const card = e.target.closest('[data-item-idx]');
+      if (card) card.classList.remove('drag-over');
+    });
+
+    itineraryListEl.addEventListener('drop', (e) => {
+      if (state.activeFilter !== 'all' || state.dragSourceIndex === null) return;
+      const card = e.target.closest('[data-item-idx]');
+      if (!card) return;
+      e.preventDefault();
+      card.classList.remove('drag-over');
+
+      const targetIndex = Number(card.getAttribute('data-item-idx'));
+      const sourceIndex = state.dragSourceIndex;
+      state.dragSourceIndex = null;
+
+      if (!Number.isNaN(sourceIndex) && !Number.isNaN(targetIndex) && sourceIndex !== targetIndex) {
+        const day = getActiveDay();
+        const [moved] = day.items.splice(sourceIndex, 1);
+        day.items.splice(targetIndex, 0, moved);
+        saveState();
+        renderAll();
+      }
+    });
+
+    itineraryListEl.addEventListener('dragend', () => {
+      state.dragSourceIndex = null;
+      itineraryListEl.querySelectorAll('.dragging, .drag-over').forEach((el) => {
+        el.classList.remove('dragging', 'drag-over');
+      });
+    });
+
+    // Sync Modal Events
+    syncStatusBtn.addEventListener('click', openSyncModal);
+    closeSyncModalBtn.addEventListener('click', closeSyncModal);
+    cancelSyncModalBtn.addEventListener('click', closeSyncModal);
+    syncModal.addEventListener('click', (e) => {
+      if (e.target === syncModal) closeSyncModal();
+    });
+
+    syncForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dbUrl = syncDbUrlInput.value.trim().replace(/\/+$/, '');
+      const roomCode = sanitizeRoomCode(syncRoomCodeInput.value);
+      const nickname = syncNicknameInput.value.trim();
+
+      syncRuntime.dbUrl = dbUrl;
+      syncRuntime.roomCode = roomCode;
+      syncRuntime.nickname = nickname;
+
+      try {
+        localStorage.setItem(DB_URL_KEY, dbUrl);
+        localStorage.setItem(ROOM_CODE_KEY, roomCode);
+        localStorage.setItem(NICKNAME_KEY, nickname);
+      } catch (err) {}
+
+      closeSyncModal();
+      connectCloudSync();
+    });
+
+    copyInviteBtn.addEventListener('click', async () => {
+      const code = sanitizeRoomCode(syncRoomCodeInput.value || syncRuntime.roomCode);
+      if (!code) {
+        showToast('請先輸入行程通行碼再複製邀請連結');
+        syncRoomCodeInput.focus();
+        return;
+      }
+      const base = window.location.origin + window.location.pathname;
+      const inviteUrl = window.location.protocol.startsWith('http')
+        ? `${base}?code=${encodeURIComponent(code)}`
+        : `通行碼：${code}（上傳 GitHub Pages 後點這裡會自動產生完整邀請網址）`;
+
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        showToast(window.location.protocol.startsWith('http') ? '已複製旅伴邀請連結！' : '已複製通行碼，上傳 GitHub Pages 後即可產生網址');
+      } catch (err) {
+        showToast(inviteUrl);
+      }
+    });
+
+    disconnectSyncBtn.addEventListener('click', () => {
+      detachFirebaseListeners();
+      syncRuntime.dbUrl = FIREBASE_CONFIG.databaseURL || '';
+      syncRuntime.roomCode = '';
+      try {
+        localStorage.removeItem(DB_URL_KEY);
+        localStorage.removeItem(ROOM_CODE_KEY);
+      } catch (e) {}
+      syncDbUrlInput.value = syncRuntime.dbUrl;
+      syncRoomCodeInput.value = '';
+      syncRuntime.status = syncRuntime.dbUrl ? 'need_code' : 'local';
+      syncRuntime.statusMessage = '已中斷雲端同步，改為本機模式。';
+      renderSyncIndicators();
+      showToast('已切回本機模式');
+    });
+
+    // Settings & Backup Modal Events
+    settingsBtn.addEventListener('click', openSettingsModal);
+    closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    exportJsonBtn.addEventListener('click', () => {
+      const dataStr = JSON.stringify(buildCleanPayload(), null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `okinawa-trip-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    });
+
+    importJsonBtn.addEventListener('click', () => {
+      importJsonInput.value = '';
+      importJsonInput.click();
+    });
+
+    importJsonInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = normalizeTripPayload(JSON.parse(String(reader.result || '')));
+          if (!parsed) {
+            showToast('檔案格式不正確，無法匯入');
+            return;
+          }
+          state.title = parsed.title;
+          state.days = parsed.days;
+          state.budgetJpy = parsed.budgetJpy;
+          state.rate = parsed.rate;
+          state.activeDayId = state.days[0].id;
+          saveState();
+          renderAll();
+          closeSettingsModal();
+          showToast('已成功匯入行程備份！');
+        } catch (err) {
+          showToast('讀取 JSON 失敗，請確認檔案未損毀');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    resetKeepBtn.addEventListener('click', () => {
+      resetConfirmBox.classList.remove('hidden');
+    });
+
+    cancelResetBtn.addEventListener('click', () => {
+      resetConfirmBox.classList.add('hidden');
+    });
+
+    confirmResetBtn.addEventListener('click', () => {
+      state.title = DEFAULT_TITLE;
+      state.days = cloneData(INITIAL_DAYS);
+      state.activeDayId = 'D1';
+      state.activeFilter = 'all';
+      state.budgetJpy = 150000;
+      state.rate = 0.215;
+      state.editingHotel = false;
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('已清空為空白行程');
+    });
+
+    // Global Escape Key for Modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeItemModal();
+        closeSyncModal();
+        closeSettingsModal();
+      }
+    });
+
+    // Initialize App
+    loadLocalState();
+    applyTheme();
+    resolveSyncSettings();
+    renderAll();
+    connectCloudSync();
+  </script>
+</body>
+</html>
